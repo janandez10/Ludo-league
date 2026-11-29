@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ludo League — Sign in</title>
+<meta name="theme-color" content="#141414">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Russo+One&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth">
+    <div class="logo">
+      <div class="dots">
+        <span style="background:var(--l-blue)">L</span><span style="background:var(--l-red)">U</span><span style="background:var(--l-yellow)">D</span><span style="background:var(--l-green)">O</span>
+      </div>
+      <h1>LUDO LEAGUE</h1>
+      <small class="muted head" style="font-size:11px">Online board game · Uganda</small>
+    </div>
+
+    <div class="card">
+      <div id="notConfigured" class="banner hidden">
+        The database isn't connected yet, so sign-in is off. Add your Supabase keys to <b>js/config.js</b> (see the README). You can still play offline as a guest.
+      </div>
+      <div id="msg" class="msg hidden"></div>
+
+      <!-- LOGIN -->
+      <form id="v-login" class="view" autocomplete="on">
+        <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+        <div class="field"><label>Password</label>
+          <div class="pw"><input name="password" type="password" required autocomplete="current-password" placeholder="Your password"><button type="button" class="show">SHOW</button></div>
+        </div>
+        <div class="row-between"><span></span><button type="button" class="linkish" data-go="forgot">Forgot password?</button></div>
+        <button class="btn btn-red btn-block" type="submit">Log in</button>
+        <p class="muted" style="text-align:center;margin:16px 0 0">New here? <button type="button" class="linkish" data-go="signup">Create an account</button></p>
+      </form>
+
+      <!-- SIGN UP -->
+      <form id="v-signup" class="view hidden" autocomplete="on">
+        <div class="field"><label>Username (shown to other players)</label><input name="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="e.g. Janandez" autocomplete="nickname"><small id="uHint" class="muted"></small></div>
+        <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+        <div class="field"><label>Password</label>
+          <div class="pw"><input name="password" type="password" required autocomplete="new-password" placeholder="At least 8 characters"><button type="button" class="show">SHOW</button></div>
+          <div class="meter"><i id="meter"></i></div>
+          <ul class="rules" id="rules">
+            <li data-r="len">8+ characters</li><li data-r="up">Uppercase letter</li>
+            <li data-r="low">Lowercase letter</li><li data-r="num">Number</li>
+            <li data-r="sym">Symbol (!@#…)</li>
+          </ul>
+        </div>
+        <div class="field"><label>Confirm password</label><input name="confirm" type="password" required autocomplete="new-password" placeholder="Type it again"></div>
+        <button class="btn btn-red btn-block" type="submit">Create account</button>
+        <p class="muted" style="text-align:center;margin:16px 0 0">Have an account? <button type="button" class="linkish" data-go="login">Log in</button></p>
+      </form>
+
+      <!-- VERIFY EMAIL -->
+      <form id="v-verify" class="view hidden">
+        <h3 class="head" style="margin:0 0 6px">Check your email</h3>
+        <p class="muted" style="margin:0 0 14px">We sent a code to <b id="verifyEmail"></b>. Enter it below to activate your account. Check your spam folder if it isn't there.</p>
+        <div class="field"><label>Verification code</label><input name="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" required minlength="6" maxlength="8" pattern="\d{6,8}" placeholder="••••••"></div>
+        <button class="btn btn-red btn-block" type="submit">Verify &amp; continue</button>
+        <div class="row-between" style="margin-top:14px"><button type="button" class="linkish" data-go="signup">Change email</button><button type="button" class="linkish resend" data-type="signup">Resend code</button></div>
+      </form>
+
+      <!-- FORGOT PASSWORD -->
+      <form id="v-forgot" class="view hidden">
+        <h3 class="head" style="margin:0 0 6px">Reset password</h3>
+        <p class="muted" style="margin:0 0 14px">Enter your account email and we'll send you a reset code.</p>
+        <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+        <button class="btn btn-red btn-block" type="submit">Send reset code</button>
+        <p class="muted" style="text-align:center;margin:16px 0 0"><button type="button" class="linkish" data-go="login">Back to log in</button></p>
+      </form>
+
+      <!-- RESET PASSWORD -->
+      <form id="v-reset" class="view hidden">
+        <h3 class="head" style="margin:0 0 6px">New password</h3>
+        <p class="muted" style="margin:0 0 14px">Enter the code sent to <b id="resetEmail"></b> and choose a new password.</p>
+        <div class="field"><label>Reset code</label><input name="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" required minlength="6" maxlength="8" pattern="\d{6,8}" placeholder="••••••"></div>
+        <div class="field"><label>New password</label>
+          <div class="pw"><input name="password" type="password" required autocomplete="new-password" placeholder="At least 8 characters"><button type="button" class="show">SHOW</button></div>
+          <div class="meter"><i id="meter2"></i></div>
+          <small class="muted">8+ characters with uppercase, lowercase, a number and a symbol.</small>
+        </div>
+        <div class="field"><label>Confirm new password</label><input name="confirm" type="password" required autocomplete="new-password"></div>
+        <button class="btn btn-red btn-block" type="submit">Save new password</button>
+        <div class="row-between" style="margin-top:14px"><button type="button" class="linkish" data-go="login">Back to log in</button><button type="button" class="linkish resend" data-type="recovery">Resend code</button></div>
+      </form>
+    </div>
+
+    <p style="text-align:center;margin-top:16px"><button class="linkish" id="guest">Play offline as guest</button></p>
+  </div>
+</div>
+
+<script type="module">
+import { sb, configured, $, $$, friendlyError, applyTheme } from './js/supa.js';
+applyTheme();
+
+let pendingEmail = '';
+const msg = $('#msg');
+const say = (text, ok = false) => { msg.textContent = text; msg.className = 'msg ' + (ok ? 'ok' : 'err'); };
+const clear = () => msg.classList.add('hidden');
+
+function show(view) {
+  $$('.view').forEach((v) => v.classList.toggle('hidden', v.id !== 'v-' + view));
+  clear();
+  const first = $('#v-' + view + ' input');
+  first && setTimeout(() => first.focus(), 50);
+}
+$$('[data-go]').forEach((b) => b.addEventListener('click', () => show(b.dataset.go)));
+$$('.show').forEach((b) => b.addEventListener('click', () => {
+  const i = b.previousElementSibling; i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? 'SHOW' : 'HIDE';
+}));
+
+// ----- password strength -----
+const checks = {
+  len: (p) => p.length >= 8, up: (p) => /[A-Z]/.test(p), low: (p) => /[a-z]/.test(p),
+  num: (p) => /\d/.test(p), sym: (p) => /[^A-Za-z0-9]/.test(p),
+};
+const strongEnough = (p) => Object.values(checks).every((f) => f(p));
+function paintMeter(p, bar) {
+  const n = Object.values(checks).filter((f) => f(p)).length + (p.length >= 12 ? 1 : 0);
+  bar.style.width = Math.min(100, n * 17) + '%';
+  bar.style.background = n <= 2 ? 'var(--red)' : n <= 4 ? 'var(--gold)' : 'var(--green)';
+}
+$('#v-signup [name=password]').addEventListener('input', (e) => {
+  const p = e.target.value;
+  $$('#rules li').forEach((li) => li.classList.toggle('ok', checks[li.dataset.r](p)));
+  paintMeter(p, $('#meter'));
+});
+$('#v-reset [name=password]').addEventListener('input', (e) => paintMeter(e.target.value, $('#meter2')));
+
+// ----- username availability -----
+let uTimer;
+$('#v-signup [name=username]').addEventListener('input', (e) => {
+  clearTimeout(uTimer);
+  const name = e.target.value.trim(), hint = $('#uHint');
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) { hint.textContent = '3–20 letters, numbers or _'; return; }
+  if (!configured) return;
+  uTimer = setTimeout(async () => {
+    const { data } = await sb.rpc('username_available', { name });
+    hint.textContent = data ? '✓ Available' : '✗ Already taken';
+    hint.style.color = data ? 'var(--green)' : 'var(--red)';
+  }, 400);
+});
+
+const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+async function busy(form, fn) {
+  const btn = form.querySelector('button[type=submit]'); const label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Please wait…';
+  try { await fn(); } catch (e) { say(friendlyError(e)); } finally { btn.disabled = false; btn.textContent = label; }
+}
+const needDb = () => { if (!configured) { say('The database is not connected yet. Ask the admin to finish setup.'); return true; } };
+
+// ----- LOGIN -----
+$('#v-login').addEventListener('submit', (e) => {
+  e.preventDefault(); if (needDb()) return;
+  const f = e.target, email = f.email.value.trim().toLowerCase();
+  busy(f, async () => {
+    const { error } = await sb.auth.signInWithPassword({ email, password: f.password.value });
+    if (error && /not confirmed/i.test(error.message)) {
+      pendingEmail = email; await sb.auth.resend({ type: 'signup', email });
+      $('#verifyEmail').textContent = email; show('verify'); say('Verify your email first — we just sent a new code.', true); return;
+    }
+    if (error) throw error;
+    location.replace('index.html');
+  });
+});
+
+// ----- SIGN UP -----
+$('#v-signup').addEventListener('submit', (e) => {
+  e.preventDefault(); if (needDb()) return;
+  const f = e.target, username = f.username.value.trim(), email = f.email.value.trim().toLowerCase(), password = f.password.value;
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return say('Username must be 3–20 letters, numbers or underscores.');
+  if (!validEmail(email)) return say('Enter a valid email address.');
+  if (!strongEnough(password)) return say('Password is too weak. It needs 8+ characters with uppercase, lowercase, a number and a symbol.');
+  if (password !== f.confirm.value) return say('The two passwords do not match.');
+  busy(f, async () => {
+    const { data: free } = await sb.rpc('username_available', { name: username });
+    if (free === false) return say('That username is taken. Try another one.');
+    const { data, error } = await sb.auth.signUp({ email, password, options: { data: { username } } });
+    if (error) throw error;
+    if (data.user && data.user.identities && data.user.identities.length === 0) return say('This email already has an account. Log in instead.');
+    if (data.session) return location.replace('index.html'); // email confirmation switched off in Supabase
+    pendingEmail = email; $('#verifyEmail').textContent = email; show('verify');
+    say('Code sent! It may take a minute to arrive.', true);
+  });
+});
+
+// ----- VERIFY -----
+$('#v-verify').addEventListener('submit', (e) => {
+  e.preventDefault(); if (needDb()) return;
+  const f = e.target;
+  busy(f, async () => {
+    const { error } = await sb.auth.verifyOtp({ email: pendingEmail, token: f.code.value.trim(), type: 'signup' });
+    if (error) throw error;
+    location.replace('index.html?welcome=1');
+  });
+});
+
+// ----- FORGOT -----
+$('#v-forgot').addEventListener('submit', (e) => {
+  e.preventDefault(); if (needDb()) return;
+  const f = e.target, email = f.email.value.trim().toLowerCase();
+  if (!validEmail(email)) return say('Enter a valid email address.');
+  busy(f, async () => {
+    const { error } = await sb.auth.resetPasswordForEmail(email);
+    if (error) throw error;
+    pendingEmail = email; $('#resetEmail').textContent = email; show('reset');
+    say('If that email has an account, a reset code is on its way.', true);
+  });
+});
+
+// ----- RESET -----
+$('#v-reset').addEventListener('submit', (e) => {
+  e.preventDefault(); if (needDb()) return;
+  const f = e.target, password = f.password.value;
+  if (!strongEnough(password)) return say('Password is too weak. It needs 8+ characters with uppercase, lowercase, a number and a symbol.');
+  if (password !== f.confirm.value) return say('The two passwords do not match.');
+  busy(f, async () => {
+    const { error } = await sb.auth.verifyOtp({ email: pendingEmail, token: f.code.value.trim(), type: 'recovery' });
+    if (error) throw error;
+    const { error: e2 } = await sb.auth.updateUser({ password });
+    if (e2) throw e2;
+    location.replace('index.html');
+  });
+});
+
+// ----- RESEND -----
+$$('.resend').forEach((b) => b.addEventListener('click', async () => {
+  if (needDb() || !pendingEmail) return;
+  b.disabled = true;
+  try {
+    const { error } = b.dataset.type === 'recovery'
+      ? await sb.auth.resetPasswordForEmail(pendingEmail)
+      : await sb.auth.resend({ type: 'signup', email: pendingEmail });
+    if (error) throw error;
+    say('New code sent.', true);
+  } catch (err) { say(friendlyError(err)); }
+  setTimeout(() => (b.disabled = false), 60000);
+}));
+
+$('#guest').addEventListener('click', () => { sessionStorage.setItem('ll-guest', '1'); location.href = 'index.html'; });
+
+if (!configured) $('#notConfigured').classList.remove('hidden');
+else sb.auth.getSession().then(({ data }) => { if (data.session) location.replace('index.html'); });
+if (location.hash === '#signup') show('signup');
+</script>
+</body>
+</html>

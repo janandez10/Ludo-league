@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ludo League</title>
+<meta name="theme-color" content="#141414">
+<meta name="description" content="Ludo League — play Ludo online against real players or offline against the computer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Russo+One&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<div class="ticker"><span id="ticker">Welcome to Ludo League — season ends Wednesday 12:00 PM EAT · Claim your free daily coins!</span></div>
+
+<!-- ================= HOME ================= -->
+<section id="home" class="screen">
+  <div class="topbar">
+    <div class="brand"><h1>LUDO LEAGUE</h1><small>ONLINE BOARD GAME</small></div>
+    <div class="who" id="who" title="Your profile">
+      <b id="whoName">…</b><small id="whoKind"></small>
+      <div class="wallet"><span class="chip"><span class="coin"></span><span id="whoCoins">0</span></span><span class="chip">PTS<i id="whoPts">0</i></span></div>
+    </div>
+  </div>
+
+  <div class="grid-top">
+    <div class="card accent-red">
+      <div class="tag" style="color:var(--red)">LIVE <em style="color:var(--red)">MULTI PLAYER</em></div>
+      <h2>Play Online</h2>
+      <p>Real players — live coin stakes</p>
+      <div class="tag muted" style="margin-top:16px;color:var(--muted)">SEASON ENDS IN</div>
+      <div class="countdown" data-countdown>--</div>
+      <div class="tag muted" style="color:var(--muted)">ENDS WEDNESDAY 12:00 PM EAT</div>
+      <div style="text-align:right;margin-top:-34px"><button class="btn btn-red" id="playOnline">Play now</button></div>
+    </div>
+    <div class="card accent-purple">
+      <div class="tag" style="color:var(--purple)">SEASON <em>TOP PLAYERS</em></div>
+      <h2>Leaderboard</h2>
+      <p>Win online matches to climb the ranks</p>
+      <table class="tbl" style="margin-top:10px"><tbody id="miniTop"><tr><td class="muted">Sign in to see the rankings</td></tr></tbody></table>
+      <div class="actions"><button class="btn btn-red" id="dailyBtn">🎁 Daily coins</button><button class="btn btn-teal" id="topBtn">View all</button></div>
+    </div>
+  </div>
+
+  <div class="grid-4">
+    <div class="card accent-gold click" data-mode="quick"><div class="tag">OFFLINE</div><h2>Quick Play</h2><p>One game vs the bot</p><div class="deco">🎲</div></div>
+    <div class="card accent-gold click" data-mode="battle"><div class="tag">OFFLINE</div><h2>Battle AI</h2><p>Best of 3 vs the bot</p><div class="deco">⚔️</div></div>
+    <div class="card accent-gold click" data-mode="classic"><div class="tag">OFFLINE</div><h2>Classic 4</h2><p>You vs three bots</p><div class="deco">👑</div></div>
+    <div class="card accent-gold click" data-mode="pass"><div class="tag">OFFLINE</div><h2>Pass &amp; Play</h2><p>2–4 friends, one phone</p><div class="deco">👥</div></div>
+  </div>
+
+  <div class="links">
+    <button class="btn" data-link="rules">Rules</button>
+    <button class="btn" data-link="wallet">Buy coins/Withdraw</button>
+    <button class="btn" data-link="daily">Earn free coins</button>
+    <button class="btn" data-link="theme">Theme</button>
+    <button class="btn" data-link="contact">Contact</button>
+  </div>
+</section>
+
+<!-- ================= ONLINE LOBBY ================= -->
+<section id="online" class="screen hidden">
+  <div class="lobby">
+    <div class="col-left">
+      <div class="card">
+        <div class="sec-title"><span>STANDINGS</span><span class="gold">YOUR POSITION <span id="myRank">#–</span></span></div>
+        <table class="tbl"><thead><tr><th>POSITION</th><th>PLAYER</th><th>POINTS</th></tr></thead><tbody id="standings"></tbody></table>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="sec-title"><span>SEASON BONUSES</span><span class="gold" data-countdown>--</span></div>
+        <table class="tbl"><thead><tr><th>RANK</th><th>PRIZE (COINS)</th></tr></thead><tbody id="prizes"></tbody></table>
+      </div>
+      <p class="muted" style="text-align:center;font-size:13px;margin:12px 0 6px">Get more points to rank high</p>
+      <button class="btn btn-block" id="backLobby">Back to lobby</button>
+    </div>
+
+    <div class="col-mid">
+      <div class="card">
+        <div class="tabs"><button class="on" data-tab="players">QUICK PLAY</button><button data-tab="top">TOP 50</button></div>
+        <div id="tab-players">
+          <div class="stakes" id="stakes">
+            <button class="on" data-stake="200"><span class="coin"></span>200</button>
+            <button data-stake="500"><span class="coin"></span>500</button>
+            <button data-stake="1000"><span class="coin"></span>1000</button>
+            <button data-stake="2000"><span class="coin"></span>2000</button>
+          </div>
+          <div class="players" id="playerList"><div class="row muted">Connecting…</div></div>
+          <div class="counts"><span class="pill on" id="cOnline">0 ONLINE</span><span class="pill play" id="cPlaying">0 PLAYING</span></div>
+        </div>
+        <div id="tab-top" class="hidden players"><table class="tbl"><tbody id="top50"></tbody></table></div>
+      </div>
+    </div>
+
+    <div class="col-right">
+      <div class="card">
+        <div class="profile-box">
+          <div class="avatar" id="myAvatar" title="Change avatar" style="cursor:pointer">🦁</div>
+          <div>
+            <div class="head" id="myName" style="font-size:18px">…</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+              <div class="stat">BAL. <span class="gold" id="myCoins">0</span></div>
+              <div class="stat">PTS. <span style="color:#38bdf8" id="myPts">0</span></div>
+              <div class="stat">WINS <span style="color:var(--green)" id="myWins">0</span></div>
+              <div class="stat">LOSSES <span style="color:var(--red)" id="myLosses">0</span></div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-red btn-block" style="margin-top:12px" data-link="wallet">Buy coins/Withdraw</button>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="mode-row" style="border-top:0">
+          <div><b>⚔️ QUICK MATCH</b><small>Invite a random free player · <span class="gold" id="qmStake">200</span></small></div>
+          <button class="btn btn-red" id="quickMatch">Invite</button>
+        </div>
+        <div class="mode-row">
+          <div><b>🎁 DAILY COINS</b><small>+100 coins every 24 hours</small></div>
+          <button class="btn btn-teal" data-link="daily">Claim</button>
+        </div>
+        <div class="mode-row">
+          <div><b>📖 HOW IT WORKS</b><small>Winner takes both stakes + points</small></div>
+          <button class="btn" data-link="rules">Rules</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GAME ================= -->
+<section id="play" class="hidden"></section>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
